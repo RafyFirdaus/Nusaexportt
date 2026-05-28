@@ -1,0 +1,188 @@
+{
+  "coffee": [
+    {
+      "name": "Hamburg Coffee Importers GmbH",
+      "industry": "Coffee & Beverage Wholesale",
+      "type": "Wholesale",
+      "address": "Hamburg, Germany",
+      "website": "hamburgcoffee.de",
+      "contactHint": "info@hamburgcoffee.de"
+    },
+    {
+      "name": "Tokyo Roasters Co. Ltd",
+      "industry": "Specialty Coffee Retail",
+      "type": "Retailer",
+      "address": "Shibuya, Tokyo, Japan",
+      "website": "tokyoroasters.jp",
+      "contactHint": "import@tokyoroasters.jp"
+    },
+    {
+      "name": "Melbourne Bean Supply Pty",
+      "industry": "Green Bean Distribution",
+      "type": "Distributor",
+      "address": "Melbourne, Victoria, Australia",
+      "website": "melbournebean.com.au",
+      "contactHint": "sourcing@melbournebean.com.au"
+    },
+    {
+      "name": "Amsterdam Organic Trades BV",
+      "industry": "Organic Fair Trade Import",
+      "type": "Wholesale",
+      "address": "Amsterdam, Netherlands",
+      "website": "amorganic.nl",
+      "contactHint": "purchase@amorganic.nl"
+    },
+    {
+      "name": "Seattle Pacific Roast Inc.",
+      "industry": "Specialty Roasters & Distributors",
+      "type": "Distributor",
+      "address": "Seattle, Washington, United States",
+      "website": "seattlepacificroast.com",
+      "contactHint": "imports@seattlepacificroast.com"
+    }
+  ],
+  "textiles": [
+    {
+      "name": "Milano Fashion Fabrics SRL",
+      "industry": "Textile Import & Distribution",
+      "type": "Wholesale",
+      "address": "Milan, Italy",
+      "website": "milanofabrics.it",
+      "contactHint": "sourcing@milanofabrics.it"
+    },
+    {
+      "name": "London Heritage Textiles Ltd",
+      "industry": "Artisan Textile Retail",
+      "type": "Retailer",
+      "address": "Shoreditch, London, United Kingdom",
+      "website": "londonheritage.co.uk",
+      "contactHint": "buy@londonheritage.co.uk"
+    },
+    {
+      "name": "Dubai Silk Traders LLC",
+      "industry": "Luxury Textile Trade",
+      "type": "Wholesale",
+      "address": "Dubai, United Arab Emirates",
+      "website": "dubaisilk.ae",
+      "contactHint": "trade@dubaisilk.ae"
+    },
+    {
+      "name": "New York Fabric House Inc.",
+      "industry": "Textile Sourcing & Wholesale",
+      "type": "Distributor",
+      "address": "Manhattan, New York, United States",
+      "website": "nyfabrichouse.com",
+      "contactHint": "import@nyfabrichouse.com"
+    }
+  ],
+  "spices": [
+    {
+      "name": "Kerala Spice Exchange Pvt Ltd",
+      "industry": "Spice Trading & Re-export",
+      "type": "Wholesale",
+      "address": "Kochi, Kerala, India",
+      "website": "keralaspice.in",
+      "contactHint": "trade@keralaspice.in"
+    },
+    {
+      "name": "Rotterdam Spice Terminal BV",
+      "industry": "Bulk Spice Import & Distribution",
+      "type": "Distributor",
+      "address": "Rotterdam, Netherlands",
+      "website": "spiceterminal.nl",
+      "contactHint": "import@spiceterminal.nl"
+    },
+    {
+      "name": "Chicago Flavor Imports LLC",
+      "industry": "Spice & Seasoning Supply",
+      "type": "Wholesale",
+      "address": "Chicago, Illinois, United States",
+      "website": "chicagoflavor.com",
+      "contactHint": "sourcing@chicagoflavor.com"
+    },
+    {
+      "name": "Singapore Aromatics Pte Ltd",
+      "industry": "Asian Spice Brokerage",
+      "type": "Retailer",
+      "address": "Singapore",
+      "website": "sgaromatics.sg",
+      "contactHint": "buy@sgaromatics.sg"
+    },
+    {
+      "name": "Marseille Épices Fines SARL",
+      "industry": "Gourmet Spice Import",
+      "type": "Retailer",
+      "address": "Marseille, France",
+      "website": "marseilleepices.fr",
+      "contactHint": "commande@marseilleepices.fr"
+    }
+  ],
+  "furniture": [
+    {
+      "name": "Scandinavian Living Imports AB",
+      "industry": "Home & Furniture Retail",
+      "type": "Retailer",
+      "address": "Stockholm, Sweden",
+      "website": "scanliving.se",
+      "contactHint": "sourcing@scanliving.se"
+    },
+    {
+      "name": "Pacific Home Décor Ltd",
+      "industry": "Furniture & Décor Distribution",
+      "type": "Distributor",
+      "address": "Auckland, New Zealand",
+      "website": "pacifichome.nz",
+      "contactHint": "import@pacifichome.nz"
+    },
+    {
+      "name": "Berlin Wohnkultur GmbH",
+      "industry": "Contemporary Furniture Import",
+      "type": "Wholesale",
+      "address": "Berlin, Germany",
+      "website": "wohnkultur.de",
+      "contactHint": "einkauf@wohnkultur.de"
+    },
+    {
+      "name": "Los Angeles Craft Furnishing Inc.",
+      "industry": "Handmade Furniture Retail",
+      "type": "Retailer",
+      "address": "Los Angeles, California, United States",
+      "website": "lacraft.com",
+      "contactHint": "orders@lacraft.com"
+    }
+  ],
+  "default": [
+    {
+      "name": "Global Trade Partners AG",
+      "industry": "General Import & Export",
+      "type": "Wholesale",
+      "address": "Zurich, Switzerland",
+      "website": "globaltradepartners.ch",
+      "contactHint": "info@globaltradepartners.ch"
+    },
+    {
+      "name": "Shanghai Commodity Exchange Co.",
+      "industry": "Commodity Brokerage",
+      "type": "Distributor",
+      "address": "Shanghai, China",
+      "website": "shcommodity.cn",
+      "contactHint": "trade@shcommodity.cn"
+    },
+    {
+      "name": "Toronto Import Solutions Ltd",
+      "industry": "Multi-Category Import",
+      "type": "Wholesale",
+      "address": "Toronto, Ontario, Canada",
+      "website": "toimportsolutions.ca",
+      "contactHint": "sourcing@toimportsolutions.ca"
+    },
+    {
+      "name": "Cape Town Trade Hub Pty",
+      "industry": "African Market Distribution",
+      "type": "Distributor",
+      "address": "Cape Town, South Africa",
+      "website": "cttradehub.co.za",
+      "contactHint": "import@cttradehub.co.za"
+    }
+  ]
+}

@@ -270,9 +270,9 @@ export default function ProductAuditorPage() {
                   <div key={i} className="border border-[#F4F4F5] p-4">
                     <div className="flex justify-between items-center mb-2">
                       <span className="text-[12px] uppercase tracking-wider text-[#0A0A0A] font-medium">{check.category}</span>
-                      {check.status === 'pass' && <span className="text-[#16A34A] text-[12px] font-semibold">PASS</span>}
+                      {check.status === 'pass' && <span className="text-green-600 text-[12px] font-semibold">PASS</span>}
                       {check.status === 'fail' && <span className="text-[#DC2626] text-[12px] font-semibold">FAIL</span>}
-                      {check.status === 'warning' && <span className="text-gold text-[12px] font-semibold">WARN</span>}
+                      {check.status === 'warning' && <span className="text-gold-dark text-[12px] font-semibold">WARN</span>}
                     </div>
                     <p className="text-[13px] text-[#71717A] leading-relaxed">{check.note}</p>
                   </div>

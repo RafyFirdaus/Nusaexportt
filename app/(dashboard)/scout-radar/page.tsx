@@ -1,131 +1,126 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import maplibregl from "maplibre-gl";
-import "maplibre-gl/dist/maplibre-gl.css";
+import { useState, useRef } from "react";
+import dynamic from "next/dynamic";
+
+// Dynamically import Leaflet map to avoid SSR issues with 'window' object
+const ScoutMap = dynamic(() => import("@/components/map/ScoutMap"), {
+  ssr: false,
+  loading: () => (
+    <div className="w-full h-full flex items-center justify-center bg-[#E5E5E5]">
+      <p className="text-[#71717A] text-sm animate-pulse">Initializing Global Radar...</p>
+    </div>
+  ),
+});
 
 interface Lead {
   id: string;
   name: string;
   country: string;
-  coords: [number, number];
+  coords: [number, number]; // [lat, lng] for Leaflet
   type: string;
+  industry?: string;
+  website?: string;
+  contactHint?: string;
+  fullAddress?: string;
 }
 
-const mockLeads: Lead[] = [
-  { id: "1", name: "Hamburg Coffee Importers", country: "Germany", coords: [9.9937, 53.5511], type: "Wholesale" },
-  { id: "2", name: "Tokyo Roasters Co.", country: "Japan", coords: [139.6503, 35.6762], type: "Retailer" },
-  { id: "3", name: "Melbourne Bean Supply", country: "Australia", coords: [144.9631, -37.8136], type: "Distributor" },
-  { id: "4", name: "Amsterdam Organic Trades", country: "Netherlands", coords: [4.9041, 52.3676], type: "Wholesale" },
-];
-
 export default function ScoutRadarPage() {
-  const mapContainer = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<maplibregl.Map | null>(null);
-  const markersRef = useRef<maplibregl.Marker[]>([]);
-
   const [product, setProduct] = useState("Organic Arabica Coffee");
-  const [status, setStatus] = useState<"idle" | "scanning" | "complete">("idle");
+  const [status, setStatus] = useState<"idle" | "scanning" | "complete" | "error">("idle");
   const [logs, setLogs] = useState<string[]>([]);
   const [foundLeads, setFoundLeads] = useState<Lead[]>([]);
+  const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null);
+  const [scanMeta, setScanMeta] = useState<{
+    keywords?: string[];
+    totalRaw?: number;
+    totalFiltered?: number;
+    productCategory?: string;
+    scannedAt?: string;
+  } | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
-  // Initialize Map
-  useEffect(() => {
-    if (!mapContainer.current || mapRef.current) return;
+  const addLog = (message: string) => {
+    setLogs((prev) => [...prev, message]);
+  };
 
-    mapRef.current = new maplibregl.Map({
-      container: mapContainer.current,
-      style: {
-        version: 8,
-        sources: {
-          osm: {
-            type: "raster",
-            tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-            tileSize: 256,
-            attribution: "© OpenStreetMap contributors",
-          },
-        },
-        layers: [
-          {
-            id: "osm",
-            type: "raster",
-            source: "osm",
-            minzoom: 0,
-            maxzoom: 19,
-          },
-        ],
-      },
-      center: [106.8229, -6.1944], // Default to Indonesia
-      zoom: 2,
-      attributionControl: false,
-    });
+  const handleScan = async () => {
+    // Abort any previous scan
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
 
-    return () => {
-      mapRef.current?.remove();
-      mapRef.current = null;
-    };
-  }, []);
-
-  const handleScan = () => {
     setStatus("scanning");
     setLogs([]);
     setFoundLeads([]);
-    
-    // Clear old markers
-    markersRef.current.forEach(m => m.remove());
-    markersRef.current = [];
+    setSelectedLeadId(null);
+    setScanMeta(null);
 
-    // Reset map view
-    mapRef.current?.flyTo({ center: [106.8229, -6.1944], zoom: 2 });
+    try {
+      const response = await fetch("/api/scout-radar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ product }),
+        signal: controller.signal,
+      });
 
-    const simulationSteps = [
-      "Connecting to Gemini 1.5 Pro...",
-      `Generating global search parameters for: "${product}"...`,
-      "Keywords generated: 'importing wholesalers', 'organic coffee buyers Europe', 'specialty roasters Japan'",
-      "Spinning up Puppeteer Background Workers...",
-      "Scraping global business directories (B2B, LinkedIn, Trade Shows)...",
-      "Intercepted 420 raw data points.",
-      "Passing to Gemini 1.5 Flash for noise filtering and enrichment...",
-      "Filtered 420 -> 4 high-probability active buyers.",
-      "Converting physical addresses to Geospatial Coordinates (Geocoding)...",
-      "Geocoding complete. Rendering Radar Pins."
-    ];
+      if (!response.ok) {
+        throw new Error(`API Error: ${response.status}`);
+      }
 
-    let i = 0;
-    const interval = setInterval(() => {
-      if (i < simulationSteps.length) {
-        setLogs(prev => [...prev, simulationSteps[i]]);
-        i++;
-      } else {
-        clearInterval(interval);
-        setStatus("complete");
-        setFoundLeads(mockLeads);
-        
-        // Add markers and fly map to fit them
-        if (mapRef.current) {
-          const bounds = new maplibregl.LngLatBounds();
-          
-          mockLeads.forEach((lead) => {
-            // Create custom minimal marker
-            const el = document.createElement("div");
-            el.className = "w-4 h-4 bg-[#0A0A0A] border-2 border-white rounded-full shadow-lg";
-            
-            const popup = new maplibregl.Popup({ offset: 12, closeButton: false, className: "minimal-popup" })
-              .setHTML(`<div class="bg-white border border-[#0A0A0A] p-3 shadow-none rounded-none text-xs"><p class="font-bold mb-1">${lead.name}</p><p class="text-[#71717A]">${lead.type} • ${lead.country}</p></div>`);
+      // Read SSE stream
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
 
-            const marker = new maplibregl.Marker(el)
-              .setLngLat(lead.coords)
-              .setPopup(popup)
-              .addTo(mapRef.current!);
-              
-            markersRef.current.push(marker);
-            bounds.extend(lead.coords);
-          });
+      if (!reader) throw new Error("No response stream");
 
-          mapRef.current.fitBounds(bounds, { padding: 80, maxZoom: 4 });
+      let buffer = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() || ""; // Keep incomplete line in buffer
+
+        for (const line of lines) {
+          if (line.startsWith("data: ")) {
+            try {
+              const event = JSON.parse(line.slice(6));
+
+              if (event.type === "log") {
+                addLog(event.message);
+              } else if (event.type === "result") {
+                setFoundLeads(event.data.leads || []);
+                setScanMeta({
+                  keywords: event.data.keywords,
+                  totalRaw: event.data.totalRaw,
+                  totalFiltered: event.data.totalFiltered,
+                  productCategory: event.data.productCategory,
+                  scannedAt: event.data.scannedAt,
+                });
+                setStatus("complete");
+              } else if (event.type === "error") {
+                addLog(`❌ Error: ${event.error}`);
+                setStatus("error");
+              }
+            } catch {
+              // Ignore malformed SSE lines
+            }
+          }
         }
       }
-    }, 800);
+
+      // If we finished reading but never got a result, mark complete
+      if (status === "scanning") {
+        setStatus("complete");
+      }
+    } catch (error: any) {
+      if (error.name === "AbortError") return; // User cancelled
+      console.error("Scout Radar fetch error:", error);
+      addLog(`❌ Connection error: ${error.message}`);
+      setStatus("error");
+    }
   };
 
   return (
@@ -161,6 +156,12 @@ export default function ScoutRadarPage() {
 
         {/* Logs Area */}
         <div className="flex-1 bg-[#0A0A0A] p-6 overflow-y-auto font-mono text-[13px] text-[#FAFAFA] flex flex-col space-y-3">
+          {logs.length === 0 && status === "idle" && (
+            <div className="opacity-30 text-center mt-8">
+              <p className="text-sm">Awaiting scan command...</p>
+              <p className="text-xs mt-2">Enter a product and click Initiate Satellite Scan</p>
+            </div>
+          )}
           {logs.map((log, index) => (
             <div key={index} className="opacity-90 leading-relaxed border-l-2 border-[#3F3F46] pl-3">
               <span className="text-[#A1A1AA] mr-2">[{new Date().toISOString().substring(11, 19)}]</span>
@@ -173,22 +174,42 @@ export default function ScoutRadarPage() {
         </div>
 
         {/* Results Overview */}
-        {status === "complete" && (
-          <div className="p-6 border-t border-[#E5E5E5] bg-[#FFFFFF] min-h-[200px] overflow-y-auto">
-            <h3 className="text-[12px] uppercase tracking-wider text-[#0A0A0A] font-bold mb-4">Verified Leads ({foundLeads.length})</h3>
+        {(status === "complete" || status === "error") && foundLeads.length > 0 && (
+          <div className="p-6 border-t border-[#E5E5E5] bg-[#FFFFFF] min-h-[200px] max-h-[350px] overflow-y-auto">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-[12px] uppercase tracking-wider text-[#0A0A0A] font-bold">
+                Verified Leads ({foundLeads.length})
+              </h3>
+              {scanMeta?.productCategory && (
+                <span className="text-[10px] uppercase tracking-wider px-2 py-1 bg-[#0A0A0A] text-[#FAFAFA] font-medium">
+                  {scanMeta.productCategory}
+                </span>
+              )}
+            </div>
             <div className="space-y-3">
               {foundLeads.map((lead) => (
-                <div key={lead.id} className="p-4 border border-[#E5E5E5] hover:border-[#0A0A0A] transition-colors group cursor-pointer"
-                  onClick={() => {
-                    mapRef.current?.flyTo({ center: lead.coords, zoom: 6 });
-                    markersRef.current.find(m => m.getLngLat().lng === lead.coords[0])?.togglePopup();
-                  }}
+                <div
+                  key={lead.id}
+                  className={`p-4 border transition-colors group cursor-pointer ${
+                    selectedLeadId === lead.id
+                      ? "border-[#0A0A0A] bg-[#FAFAFA]"
+                      : "border-[#E5E5E5] hover:border-[#0A0A0A]"
+                  }`}
+                  onClick={() => setSelectedLeadId(lead.id)}
                 >
                   <div className="flex justify-between items-start">
                     <p className="font-semibold text-[#0A0A0A] text-[14px] group-hover:underline">{lead.name}</p>
-                    <span className="text-[10px] uppercase tracking-wider px-2 py-1 bg-[#F4F4F5] text-[#71717A] font-medium">{lead.type}</span>
+                    <span className="text-[10px] uppercase tracking-wider px-2 py-1 bg-[#F4F4F5] text-[#71717A] font-medium ml-2 shrink-0">
+                      {lead.type}
+                    </span>
                   </div>
                   <p className="text-[13px] text-[#71717A] mt-1">{lead.country}</p>
+                  {lead.industry && (
+                    <p className="text-[11px] text-[#A1A1AA] mt-1">{lead.industry}</p>
+                  )}
+                  {lead.website && (
+                    <p className="text-[11px] text-[#0A0A0A] mt-1 underline opacity-60">{lead.website}</p>
+                  )}
                 </div>
               ))}
             </div>
@@ -198,20 +219,7 @@ export default function ScoutRadarPage() {
 
       {/* Right Panel - Map */}
       <div className="flex-1 bg-[#E5E5E5] relative h-full min-h-[500px]">
-        {/* Map Container */}
-        <div 
-          ref={mapContainer} 
-          className="absolute inset-0 w-full h-full"
-          style={{ filter: "grayscale(100%) contrast(1.1)" }}
-        />
-        
-        {/* Scanning Overlay Effect */}
-        {status === "scanning" && (
-          <div className="absolute inset-0 pointer-events-none z-10 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(10,10,10,0.1)_100%)] flex items-center justify-center">
-            <div className="w-32 h-32 border border-[#0A0A0A] rounded-full animate-[ping_2s_cubic-bezier(0,0,0.2,1)_infinite] opacity-20 absolute" />
-            <div className="w-64 h-64 border border-[#0A0A0A] rounded-full animate-[ping_3s_cubic-bezier(0,0,0.2,1)_infinite] opacity-10 absolute" />
-          </div>
-        )}
+        <ScoutMap leads={foundLeads} isScanning={status === "scanning"} selectedLeadId={selectedLeadId} />
       </div>
     </div>
   );
